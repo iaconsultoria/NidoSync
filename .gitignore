@@ -1,0 +1,74 @@
+# ==========================================================================
+# NidoSync .gitignore
+# NADA de datos privados en el repositorio: ni IPs, ni tokens, ni certificados,
+# ni contrasenas, ni nombres de carpetas reales. Todo eso se crea al instalar.
+# ==========================================================================
+
+# --- Configuracion y secretos generados al instalar ---
+config.yaml
+config.*.yaml
+*.pem
+*.key
+*.crt
+tokens.json
+pairings.json
+hashcache.json
+nidosync.conf
+estado/
+datos/
+Servidor/
+secrets/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# --- Flutter / Dart (cliente, fases 2 y 3) ---
+client/.dart_tool/
+client/.flutter-plugins
+client/.flutter-plugins-dependencies
+client/build/
+client/.idea/
+client/android/.gradle/
+client/android/local.properties
+client/android/key.properties
+client/**/*.keystore
+client/**/*.jks
+client/ios/Pods/
+*.g.dart
+*.freezed.dart
+
+# --- Artefactos de compilacion ---
+*.apk
+*.aab
+*.exe
+*.msix
+*.zip
+
+# --- Editores / sistema ---
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# --- Pruebas locales / scratch ---
+nidotest/
+scratch/
+tmp/
+.e2e/
+
+# --- Workaround local del toolset ATL (especifico de esta maquina) ---
+client/Directory.Build.props

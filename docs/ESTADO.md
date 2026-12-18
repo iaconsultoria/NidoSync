@@ -1,0 +1,204 @@
+# Estado del proyecto NidoSync
+
+_Última actualización: 2026-12-18_
+
+Documento de trabajo para seguir el avance por fases. (No es documentación de uso;
+para eso está el [README](../README.md).)
+
+---
+
+## ✅ Fase 1 — Servidor (COMPLETA y probada)
+
+Carpeta: `server/`
+
+- Servicio en Python (FastAPI) con todas las garantías:
+  - Subida en una dirección; **no borra ni sobrescribe**.
+  - No duplica (SHA-256), **aparta versiones** con fecha al cambiar.
+  - **Verificación por huella** + escritura atómica (temporal → renombrado).
+  - **Reanudación** de subidas cortadas.
+  - **Rutas saneadas** (sin `..`, ni absolutas, ni letras de unidad).
+  - Token por equipo **revocable** (guardado solo como huella).
+  - TLS con **certificado propio**; lógica "solo en casa" (`homecheck.py`).
+- CLI `nidosync-admin`: `init`, `pair` (código + QR), `status`, `revoke`.
+- `install.sh` (Ubuntu) + servicio **systemd** con prioridad baja (nice/ionice),
+  escuchando solo en la IP de la LAN.
+- **40 pruebas en verde**, incluida una de extremo a extremo con TLS real.
+
+### Cómo probar el servidor
+```bash
+cd server
+py -3.11 -m venv .venv                     # ya creado
+./.venv/Scripts/python.exe -m pip install -r requirements-dev.txt
+./.venv/Scripts/python.exe -m pytest       # 40 passed
+```
+
+---
+
+## 🚧 Fase 2 — Cliente Windows (EN CURSO)
+
+Carpeta: `client/` (proyecto Flutter, una sola base de código Windows + Android)
+
+Hecho:
+- Proyecto creado con `flutter create` (org `com.nidosync`, plataformas windows + android).
+- `pubspec.yaml` con las dependencias necesarias y `flutter pub get` correcto.
+
+### ✅ Bloqueo resuelto
+El **Modo de desarrollador** de Windows (necesario para los symlinks de Flutter)
+quedó **activado** el 2026-12-17 con permiso de administrador (clave de registro
+`HKLM\...\AppModelUnlock\AllowDevelopmentWithoutDevLicense = 1`).
+
+### ⚠️→✅ Requisito para compilar el .exe en Windows: componente ATL (2026-12-18)
+`flutter_secure_storage` (guarda el token cifrado) usa en Windows la clase `CA2W`
+de **ATL**, así que la compilación falla con `error C1083: 'atlstr.h' No such file`
+si no está. **Todas las versiones del plugin lo necesitan** (probado con 4.1.0 de la
+v10; también usa `atlstr.h`). Las **pruebas (`flutter test`) NO lo necesitan** (no
+compilan el plugin nativo); solo hace falta para `flutter run`/build del .exe.
+De paso se subió `flutter_secure_storage` 9.2.4 → **10.3.4** (en v10 ya no hace falta
+`encryptedSharedPreferences` en Android; se quitó de `secure_store.dart`).
+
+**El lío en esta máquina (y cómo se resolvió):** había 3 toolsets MSVC: 14.30
+(con ATL pero SIN compilador), 14.38 y 14.44 (con compilador pero SIN ATL). El
+instalador de VS puso el ATL en el toolset equivocado (14.30) y en modo `--quiet`
+no completaba. CMake usa por defecto el **14.38**. Solución aplicada: copiar la
+carpeta `atlmfc` (cabeceras + `atls.lib`) de `14.30.30705` a `14.38.33130` (y a
+`14.44.35207`) con permisos de admin (`robocopy`). Tras eso, `flutter run -d windows`
+compila y arranca. **Pendiente de solución limpia** para publicar: que GitHub Actions
+compile en un runner con ATL en el toolset por defecto (o reparar la instalación de
+VS para que el ATL caiga en el toolset que usa el build).
+
+### ✅ Prueba de extremo a extremo EN LA APP REAL de escritorio (2026-12-18)
+Ejecutada por el usuario a mano en la ventana de Windows, contra el servidor de
+prueba en `127.0.0.1`:
+- Emparejar (pegando el código) → `POST /pair 200`. **Nota:** copiar el código desde
+  el chat lo partía y daba "el certificado no coincide"; copiándolo desde un archivo
+  de texto emparejó a la primera (no era bug, era el pegado).
+- "Subir ahora" → **86 archivos, ~145 MB** subidos por HTTPS con pinning (`report ok`).
+- Segunda copia → **0 subidos, 86 sin cambios** (garantía "no duplica" en vivo).
+- Historial (`GET /status 200`) mostró la copia.
+
+### Plan de la Fase 2 (tareas)
+1. ✅ Dependencias del cliente (`pubspec.yaml` + `pub get`).
+2. ✅ Núcleo compartido (`client/lib/core/`): `models`, `pathsafe`, `hashing`,
+   `home_check`, `secure_store` (token + cert fijado + servidor, en el almacén
+   cifrado), `settings`, `hash_cache`, `api_client` con **pinning TLS** (SHA-256
+   del cert en DER) e interfaz `UploadApi`, `scanner` con exclusiones y prefijo
+   único por carpeta, `uploader` reanudable (reintento 409 y cancelación).
+3. ✅ Pruebas en Dart: **41 pruebas en verde** (`flutter test`).
+   Cubren rutas, hashing, home_check, exclusiones del scanner, el flujo del
+   uploader (skip, reanudar desde offset, archivo vacío, reintento 409, fallo
+   aislado, cancelación), el **orquestador de copia** (`backup_runner`: sin
+   carpetas, fuera de casa, copia completa+informe, informe que falla,
+   cancelación) y las **utilidades de formato** (tamaños y fechas), con un
+   servidor falso en memoria.
+4. ✅ Pantallas (completas):
+   - ✅ **Emparejar** (`ui/pairing_screen.dart`): pega el texto del QR, confirma
+     identidad del servidor (cert + server_id) y guarda token.
+   - ✅ **Estado + "Subir ahora"** (`ui/home_screen.dart`): tarjeta del servidor,
+     nº de carpetas, botón con **progreso en vivo y cancelar**, y resumen de la
+     última copia. Se apoya en `core/backup_runner.dart` (motor que une
+     home_check → scanner → uploader → report → guardar resumen) y en el estado
+     de `app_state.dart` (`backupNow`/`cancelBackup`).
+   - ✅ **Carpetas** (`ui/folders_screen.dart`): añadir/quitar carpetas
+     con el selector del sistema (`file_picker`).
+   - ✅ **Ajustes** (`ui/settings_screen.dart`): arrancar con Windows (solo en
+     Windows), hora de la copia, auto on/off, exclusiones propias.
+   - ✅ **Historial** (`ui/history_screen.dart`): lee `GET /status` y lista las
+     subidas por equipo (más reciente arriba), con reintento si falla la red.
+   - Navegación desde la barra superior de inicio (iconos + menú). Utilidades
+     de fecha/tamaño compartidas en `ui/format.dart`.
+5. ✅ Integración Windows (código hecho; **49 pruebas en verde**; bandeja, cierre
+   a bandeja, menú y arranque con Windows **verificados por el usuario** 2026-12-18):
+   - ✅ **Bandeja + ventana** (`lib/platform/windows_integration.dart`,
+     `window_manager` + `tray_manager`): la "X" oculta a la bandeja en vez de
+     cerrar; icono con menú Abrir / Subir ahora / Salir; icono en
+     `assets/tray_icon.ico`. Se inicializa en `main.dart` solo en Windows.
+   - ✅ **Arranque con el sistema** (`launch_at_startup`): `main.dart` hace
+     `setup()` con `package_info_plus`; `AppState.launchAtStartup` /
+     `setLaunchAtStartup` + interruptor en Ajustes. (Import con prefijo
+     `launcher` para no chocar con el getter del mismo nombre.)
+   - ✅ **Horario diario + reintentos** (`lib/platform/daily_scheduler.dart`):
+     `DailyScheduler` (Timer cada minuto) + función pura `shouldRunBackup`
+     (probada: antes/después de la hora, ya hecha hoy, reintento tras fallo sin
+     machacar, copia de ayer no cuenta). Reintento por defecto cada 15 min.
+   - ⏳ **Pendiente: verificación visual** por el usuario (icono bandeja, X→oculta,
+     menú, interruptor) y una prueba real de copia automática a la hora fijada.
+6. ⏳ Prueba extremo a extremo Windows ↔ servidor: ✅ hecha a mano en la app real
+   (ver sección de e2e). Falta compilar el ejecutable **portable** (.exe) y
+   resolver de forma limpia el requisito de ATL para distribuir.
+
+#### Notas del contrato replicado (cliente ↔ servidor)
+- QR de emparejar (JSON compacto): `{"v":1,"server_id","server_name","host","port","cert_sha256","code"}`.
+- Endpoints: `GET /api/v1/whoami`, `POST /pair`, `POST /check`, `POST /upload`
+  (raw body + query `path,sha256,offset,total`; 409 = huella no coincide → reintentar),
+  `GET /status`, `POST /report`.
+- `main.dart` usa `package:flutter/material.dart` (en esta versión de Flutter el
+  analizador marca una deprecación informativa hacia `material_ui`, pero ese
+  paquete no está en deps ni reexporta las clases base; se ignora con un comentario).
+
+### ✅ Prueba de extremo a extremo con TLS real (2026-12-18)
+Validado el cliente real contra el servidor real (lo que el servidor falso nunca
+pudo probar): **pinning del certificado autofirmado**, emparejado, subida por
+HTTPS, segunda copia que **salta lo ya subido**, exclusiones e historial.
+- Servidor arrancado en Windows en `127.0.0.1:8787` con zona de prueba aislada en
+  `.e2e/` (config + certs + datos). Comando: desde `server/`,
+  `./.venv/Scripts/python.exe -m nidosync_server --config ../.e2e/config.yaml`.
+  (`nidosync-admin` se invoca como `-m nidosync_server.admin_cli ...`.)
+- Prueba automática reutilizable: `client/test/e2e_live_test.dart`. Solo se activa
+  con `NIDOSYNC_E2E_PAIR` (JSON del QR) y `NIDOSYNC_E2E_FOLDER` (carpeta), con
+  `HttpOverrides.global=null` (si no, `flutter test` finge la red y devuelve 400).
+- Resultado real: 3 archivos subidos (82 B), `basura.tmp` excluido, subcarpeta
+  respetada; servidor registró "3 subidos, 0 saltados, OK".
+- ⚠️ `.e2e/` contiene un token y una clave privada de prueba: borrar al terminar
+  (`rm -rf .e2e`).
+
+### Siguiente paso al retomar
+Opcional: **ver la app de escritorio real** (`flutter run -d windows`) y hacer el
+flujo a mano (emparejar + "Subir ahora"). Después, **Tarea 5 — integración
+Windows**: bandeja, inicio con el sistema y horario diario (lo que hará "pegar" el
+horario de la pantalla de Ajustes).
+
+### Decisión: ¿apoyarnos en un proyecto de GitHub? (2026-12-17)
+Se investigó si convenía reutilizar un proyecto existente. **Decisión del usuario:
+seguir con nuestras propias pantallas** sobre el núcleo ya hecho y probado.
+Motivos:
+- Lo difícil (servidor + núcleo del cliente con pinning, reanudación, no-sobrescribir,
+  "solo en casa") ya está completo y probado; lo que queda (UI + empaquetado) es lo fácil.
+- Las señas de identidad de NidoSync (nunca borra/sobrescribe, pinning + "en casa",
+  QR, app simple para no técnicos) son justo lo que las alternativas NO hacen.
+- Alternativas valoradas y descartadas como base: **restic**/**BorgBackup** (motores CLI
+  append-only, sin app sencilla ni QR), **Syncthing** (sincroniza en DOS sentidos, más
+  complejo), **FreeFileSync** (escritorio, sin móvil ni servidor propio), apps Flutter
+  self-hosted tipo **LocalDrive**/**HomeBox** (son "Google Drive propio", no copia diaria
+  en una dirección), **AbirHasanSupta/backup_server** (concepto cercano pero stack
+  distinto: React Native + Python).
+- Abierto a tomar **ideas de UI** (no código: NidoSync no puede incorporar código de
+  terceros con licencias incompatibles) de LocalDrive/HomeBox.
+
+**Decisión de licencia (2026-12-18):** NidoSync pasa de GPL v3 a **PolyForm Perimeter
+1.0.1** (source-available). Motivo del usuario (IA-Consultoría): quiere que sea gratis
+de usar (incluso por empresas para sí) pero **reservarse la reventa/comercialización**
+(doble licencia: gratis + comercial de pago negociada con la asociación). El "Required
+Notice" obliga a citar a IA-Consultoría. No es "open source" formal. Titular/autor único:
+conserva derecho a relicenciar versiones futuras.
+
+---
+
+## ⏳ Fase 3 — Cliente Android (pendiente)
+
+- Reutiliza el núcleo compartido de la Fase 2.
+- Añadir: escaneo de QR (mobile_scanner), WorkManager (tarea diaria, WiFi sin coste,
+  cargando), permisos (MANAGE_EXTERNAL_STORAGE), arranque tras reinicio, guía de batería.
+- Antes de compilar Android: `flutter doctor --android-licenses` (aceptar licencias).
+
+---
+
+## Pendientes transversales (antes de publicar en GitHub)
+- GitHub Actions: compilar APK (Android) y .exe (Windows) en cada versión.
+- Capturas de pantalla en el README.
+- **Revisión del usuario antes de publicar nada.**
+
+## Recordatorios de trabajo acordados
+- Explicar cada paso en español sencillo.
+- Probar siempre con **carpetas de prueba**, nunca archivos reales, hasta nueva orden.
+- Pedir permiso antes de instalar/tocar el servidor.
+- Trabajar directamente (sin subagentes).
