@@ -192,10 +192,21 @@ conserva derecho a relicenciar versiones futuras.
 
 ---
 
-## Pendientes transversales (antes de publicar en GitHub)
-- GitHub Actions: compilar APK (Android) y .exe (Windows) en cada versión.
+## Publicación en GitHub (2026-12-18)
+- Repo **privado** `iaconsultoria/NidoSync` (ORGANIZACIÓN `iaconsultoria`, no la cuenta
+  `Odoolibre`). Primer commit subido. Autor de commits: `IA-Consultoria <info@ia-consultoria.com>`.
+- Subida: la cuenta usa SSH pero la clave no está autorizada aquí → se usó
+  `gh auth setup-git` + remote **HTTPS** (con el token de `gh`). Recordarlo al volver a subir.
+- **Decisión del usuario (2026-12-18): mantener PRIVADO hasta TERMINAR el proyecto; luego
+  hacerlo público** (para dar a conocer la asociación).
+- Pendiente de confirmar con el usuario: la web `https://ia-consultoria.com` del
+  "Required Notice" (se dedujo del email; ¿es la correcta?).
+
+## Pendientes transversales (antes de hacerlo público)
+- GitHub Actions: compilar APK (Android) y .exe (Windows) en cada versión, **resolviendo
+  el ATL de forma limpia** en el runner (sin el apaño manual del toolset de esta máquina).
 - Capturas de pantalla en el README.
-- **Revisión del usuario antes de publicar nada.**
+- Hacer el repo **público** cuando el usuario lo diga.
 
 ## Recordatorios de trabajo acordados
 - Explicar cada paso en español sencillo.
