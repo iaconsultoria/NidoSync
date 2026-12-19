@@ -214,10 +214,19 @@ código; el `.apk` ya compila en el CI (ver `build.yml`).
     **Fix:** `isMinifyEnabled = false` + `isShrinkResources = false` en el bloque `release`
     de `android/app/build.gradle.kts`. Validado en el móvil con la release local.
   - Mejora: nombre de equipo por defecto en Android pasa de "localhost" a "MiMovil".
-- ⏳ **Permisos de almacenamiento** (`MANAGE_EXTERNAL_STORAGE`) para leer las carpetas.
-  OJO: hay que decidir/validar en el móvil si `file_picker.getDirectoryPath()` en Android
-  devuelve una ruta real de `dart:io` (con "acceso a todos los archivos") o un URI SAF
-  (que el `scanner` actual no sabe leer). Conviene probarlo en el móvil antes de construir encima.
+- ✅ **Acceso a archivos (2026-12-19), decidido PROBANDO EN EL MÓVIL:** se comprobó en el
+  ZTE que `file_picker.getDirectoryPath()` en Android abre el **selector del sistema (SAF)**,
+  que devuelve un **URI `content://`** (que `dart:io` NO puede leer) y además **bloquea
+  carpetas por privacidad** ("No se puede usar esta carpeta"). → **Decisión:** en Android NO
+  se usa el selector del sistema. Se usa:
+  - **Permiso `MANAGE_EXTERNAL_STORAGE`** ("acceso a todos los archivos") vía
+    `permission_handler` (`lib/platform/storage_access.dart`). Se puede conceder a mano o,
+    en pruebas, por `adb shell appops set <pkg> MANAGE_EXTERNAL_STORAGE allow`.
+  - **Explorador de carpetas propio** (`lib/ui/folder_browser_screen.dart`, `dart:io`) que
+    recorre `/storage/emulated/0` y devuelve **rutas reales** que el `scanner` sí lee.
+  - `FoldersScreen` usa el explorador en Android y `file_picker` en Windows.
+  - ⏳ **Falta probar en el móvil el explorador** (requiere estar emparejado → hace falta una
+    prueba de emparejado REAL con el servidor de prueba en el PC y el móvil en la misma WiFi).
 - ⏳ **Copia diaria en segundo plano** con WorkManager (restricciones: WiFi y cargando).
   El `DailyScheduler` actual (Timer) solo corre con la app abierta; Android necesita
   WorkManager para ejecutar en segundo plano.
