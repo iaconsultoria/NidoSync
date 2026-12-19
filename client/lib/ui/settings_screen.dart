@@ -12,6 +12,8 @@ import 'dart:io';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
+import 'package:permission_handler/permission_handler.dart';
+
 import '../app_state.dart';
 import '../platform/background_backup.dart';
 
@@ -19,6 +21,17 @@ class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
   String _two(int n) => n.toString().padLeft(2, '0');
+
+  /// Pide excluir la app de la optimización de batería (solo Android).
+  Future<void> _askIgnoreBattery(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final status = await Permission.ignoreBatteryOptimizations.request();
+    messenger.showSnackBar(SnackBar(
+      content: Text(status.isGranted
+          ? 'Hecho: NidoSync puede trabajar en segundo plano.'
+          : 'Sin este permiso, la copia automática podría detenerse en reposo.'),
+    ));
+  }
 
   Future<void> _pickTime(BuildContext context) async {
     final appState = AppScope.of(context);
@@ -152,6 +165,17 @@ class SettingsScreen extends StatelessWidget {
                       ?.copyWith(color: theme.colorScheme.outline),
                 ),
               ),
+              if (Platform.isAndroid)
+                ListTile(
+                  leading: const Icon(Icons.battery_saver),
+                  title: const Text('Permitir trabajar en segundo plano'),
+                  subtitle: const Text(
+                    'Excluye NidoSync de la optimización de batería para que la '
+                    'copia automática no se detenga cuando el móvil está en reposo.',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => _askIgnoreBattery(context),
+                ),
               const Divider(),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),

@@ -262,7 +262,17 @@ misma WiFi (`192.168.0.14`). Pasos que funcionaron:
     que ralentiza instalar). Para probar sin UI: `adb shell dumpsys jobscheduler | grep nidosync`.
 - ✅ **Re-programar tras reiniciar**: lo hace **WorkManager por sí mismo** (persiste y
   reprograma tras el reinicio); no hace falta un receptor BOOT_COMPLETED propio.
-- ⏳ **Guía de batería** (excluir de la optimización de batería).
+- ✅ **VERIFICADO EN MÓVIL (2026-12-19):** tras instalar la app actualizada, `dumpsys
+  jobscheduler` muestra el job de WorkManager (`androidx.work...SystemJobService`) registrado
+  **y ejecutado** (START→STOP, `app called jobFinished`) con el móvil cargando + en WiFi; no
+  volvió a copiar porque ya había copia correcta ese día (regla "una vez al día" OK).
+- ✅ **Guía de batería (2026-12-19):** permiso `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` +
+  botón en Ajustes (solo Android) "Permitir trabajar en segundo plano" que pide excluir la
+  app de la optimización de batería (`Permission.ignoreBatteryOptimizations`).
+
+**→ Fase 3 COMPLETA en funciones** (emparejar QR, acceso a archivos, copia real e2e, copia
+diaria en 2º plano verificada, reinicio, guía de batería). Pendiente del proyecto:
+instalar el servidor real en el Ubuntu, hacer público el repo, y subir versiones de las actions.
 - Antes de compilar Android en local: `flutter doctor --android-licenses` (aceptar licencias).
 
 ---
