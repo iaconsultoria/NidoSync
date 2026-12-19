@@ -193,12 +193,27 @@ reescrito a su nombre).
 
 ---
 
-## ⏳ Fase 3 — Cliente Android (pendiente)
+## 🚧 Fase 3 — Cliente Android (EN CURSO)
 
-- Reutiliza el núcleo compartido de la Fase 2.
-- Añadir: escaneo de QR (mobile_scanner), WorkManager (tarea diaria, WiFi sin coste,
-  cargando), permisos (MANAGE_EXTERNAL_STORAGE), arranque tras reinicio, guía de batería.
-- Antes de compilar Android: `flutter doctor --android-licenses` (aceptar licencias).
+Reutiliza el núcleo compartido de la Fase 2. Se construye sobre la misma base de
+código; el `.apk` ya compila en el CI (ver `build.yml`).
+
+- ✅ **Emparejar por QR (2026-12-19):** `mobile_scanner` ^5.2.3 (resuelve sin tocar
+  `win32`, sin conflicto). Nueva `lib/ui/qr_scan_screen.dart` (solo Android) que lee el
+  QR y vuelca su texto en el flujo de emparejar existente. Botón "Escanear QR" en
+  `pairing_screen.dart` solo con `Platform.isAndroid`; en Windows sigue el pegado. Permiso
+  `CAMERA` en el manifest + `android:label="NidoSync"`. **APK y .exe validados en CI.**
+  ⏳ **Falta probar en un móvil real** (cámara, permiso de cámara).
+- ⏳ **Permisos de almacenamiento** (`MANAGE_EXTERNAL_STORAGE`) para leer las carpetas.
+  OJO: hay que decidir/validar en el móvil si `file_picker.getDirectoryPath()` en Android
+  devuelve una ruta real de `dart:io` (con "acceso a todos los archivos") o un URI SAF
+  (que el `scanner` actual no sabe leer). Conviene probarlo en el móvil antes de construir encima.
+- ⏳ **Copia diaria en segundo plano** con WorkManager (restricciones: WiFi y cargando).
+  El `DailyScheduler` actual (Timer) solo corre con la app abierta; Android necesita
+  WorkManager para ejecutar en segundo plano.
+- ⏳ **Re-programar tras reiniciar** el móvil (BOOT_COMPLETED).
+- ⏳ **Guía de batería** (excluir de la optimización de batería).
+- Antes de compilar Android en local: `flutter doctor --android-licenses` (aceptar licencias).
 
 ---
 
