@@ -240,7 +240,16 @@ reescrito a su nombre).
       La app también fija `compileSdk = 36` en `android/app/build.gradle.kts`.
   - ℹ️ Aviso menor de GitHub: algunas actions usan Node 20 (obsoleto) → subir versiones más
     adelante (checkout, setup-java@v5, upload-artifact, setup-python).
-- Capturas de pantalla en el README.
+- ✅ **Capturas de pantalla (2026-12-19):** en `README.md` y `README.en.md` (sección
+  "Capturas"), imágenes en `docs/screenshots/`. Se generan con un test etiquetado
+  `screenshots` (`client/test/screenshots_test.dart`) que **renderiza cada pantalla a PNG**
+  con datos de prueba y fuentes reales (`golden_toolkit`). El CI lo **excluye**
+  (`flutter test --exclude-tags screenshots`) porque los golden dependen de la plataforma.
+  Regenerar en Windows: `cd client && flutter test test/screenshots_test.dart --update-goldens`
+  y copiar `test/goldens/*.png` a `docs/screenshots/`. La de "inicio" se muestra con una
+  copia en curso a propósito (el botón "Subir ahora", con estilo propio, saldría en cajas
+  en los golden). Pequeños puntos de inyección solo-pruebas añadidos: `HistoryScreen`
+  (`debugStatusFuture`) y `AppState.debugSetBackupProgress`.
 - Hacer el repo **público** cuando el usuario lo diga.
 
 ## Recordatorios de trabajo acordados

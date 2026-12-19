@@ -13,6 +13,20 @@ intermediarios.
 
 ---
 
+## Capturas
+
+Interfaz del cliente de escritorio (Windows). Imágenes con **datos de ejemplo**.
+
+| Emparejar con tu servidor | Inicio: estado y copia en curso |
+|:---:|:---:|
+| ![Emparejar](docs/screenshots/01-emparejar.png) | ![Inicio](docs/screenshots/02-inicio.png) |
+| **Carpetas a respaldar** | **Historial de copias** |
+| ![Carpetas](docs/screenshots/03-carpetas.png) | ![Historial](docs/screenshots/05-historial.png) |
+| **Ajustes** | |
+| ![Ajustes](docs/screenshots/04-ajustes.png) | |
+
+---
+
 ## Qué hace (y qué no hace)
 
 - ✅ **Sube en una sola dirección**, del equipo al servidor. No es sincronización en dos sentidos.

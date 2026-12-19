@@ -34,6 +34,9 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  # Solo para generar las capturas del README (carga las fuentes reales en los
+  # tests de imagen). No se usa en la app ni en el CI.
+  golden_toolkit: ^0.15.0
 
 flutter:
   uses-material-design: true

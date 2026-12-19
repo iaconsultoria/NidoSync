@@ -1,0 +1,7 @@
+# Etiquetas de pruebas.
+#
+# 'screenshots' marca el generador de capturas del README (test/screenshots_test.dart).
+# Son imágenes "golden" dependientes de la plataforma, así que se generan a mano
+# en Windows y el CI las EXCLUYE (flutter test --exclude-tags screenshots).
+tags:
+  screenshots:

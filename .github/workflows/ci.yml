@@ -39,7 +39,9 @@ jobs:
         run: flutter analyze
 
       - name: Pruebas
-        run: flutter test
+        # Se excluye el generador de capturas del README (imágenes golden
+        # dependientes de la plataforma; se generan a mano en Windows).
+        run: flutter test --exclude-tags screenshots
 
   servidor:
     name: Servidor Python (pytest)

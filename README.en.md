@@ -12,6 +12,20 @@ never over the internet, no router ports opened, no cloud, no third parties.
 
 ---
 
+## Screenshots
+
+Desktop client UI (Windows). Images use **sample data**.
+
+| Pair with your server | Home: status and backup in progress |
+|:---:|:---:|
+| ![Pair](docs/screenshots/01-emparejar.png) | ![Home](docs/screenshots/02-inicio.png) |
+| **Folders to back up** | **Backup history** |
+| ![Folders](docs/screenshots/03-carpetas.png) | ![History](docs/screenshots/05-historial.png) |
+| **Settings** | |
+| ![Settings](docs/screenshots/04-ajustes.png) | |
+
+---
+
 ## What it does (and doesn't)
 
 - ✅ **One-way upload**, device → server. Not a two-way sync.

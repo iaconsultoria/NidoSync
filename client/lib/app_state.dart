@@ -115,6 +115,14 @@ class AppState extends ChangeNotifier {
   /// Pide cancelar la copia en curso (surte efecto en el siguiente archivo).
   void cancelBackup() => _cancel?.cancel();
 
+  /// Solo para pruebas y capturas del README: fija el progreso mostrado (o null)
+  /// sin lanzar una copia real. No se usa en la app.
+  @visibleForTesting
+  void debugSetBackupProgress(BackupProgress? progress) {
+    _backupProgress = progress;
+    notifyListeners();
+  }
+
   // --- Carpetas a respaldar (delegado en Settings, avisando a la interfaz) ---
   List<String> get folders => settings.folders;
 

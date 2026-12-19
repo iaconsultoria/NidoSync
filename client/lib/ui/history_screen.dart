@@ -15,7 +15,11 @@ import '../core/models.dart';
 import 'format.dart';
 
 class HistoryScreen extends StatefulWidget {
-  const HistoryScreen({super.key});
+  /// Future opcional con datos ya resueltos, solo para pruebas y capturas: si
+  /// se pasa, se usa en vez de la llamada real a la red (`fetchStatus`).
+  final Future<StatusResponse>? debugStatusFuture;
+
+  const HistoryScreen({super.key, this.debugStatusFuture});
 
   @override
   State<HistoryScreen> createState() => _HistoryScreenState();
@@ -27,7 +31,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _future ??= AppScope.of(context).fetchStatus();
+    _future ??= widget.debugStatusFuture ?? AppScope.of(context).fetchStatus();
   }
 
   void _reload() {
