@@ -225,8 +225,26 @@ código; el `.apk` ya compila en el CI (ver `build.yml`).
   - **Explorador de carpetas propio** (`lib/ui/folder_browser_screen.dart`, `dart:io`) que
     recorre `/storage/emulated/0` y devuelve **rutas reales** que el `scanner` sí lee.
   - `FoldersScreen` usa el explorador en Android y `file_picker` en Windows.
-  - ⏳ **Falta probar en el móvil el explorador** (requiere estar emparejado → hace falta una
-    prueba de emparejado REAL con el servidor de prueba en el PC y el móvil en la misma WiFi).
+  - ✅ **PROBADO EN MÓVIL REAL con copia de verdad (2026-12-19):** el explorador propio
+    funciona (se pudo elegir *Download*, que el selector del sistema bloquea) y `dart:io` leyó
+    los archivos con el permiso concedido. Matiz: en este móvil `file_picker` también devolvió
+    una ruta usable para carpetas normales, pero el explorador propio no tiene las
+    restricciones de SAF → se mantiene.
+
+### ✅ Prueba de extremo a extremo REAL en móvil (2026-12-19)
+Servidor de prueba en el PC (`.e2e/`, IP de WiFi `192.168.0.12:8787`) + móvil ZTE en la
+misma WiFi (`192.168.0.14`). Pasos que funcionaron:
+- `nidosync-admin init/pair` (venv del servidor) → QR real (SVG abierto en pantalla).
+- Móvil **emparejó por QR** → `POST /pair`. Alcance LAN confirmado antes con
+  `adb shell curl -k https://192.168.0.12:8787/api/v1/whoami` (200).
+- Se eligió una carpeta con el **explorador propio** y **"Subir ahora"** → copia real:
+  **215 archivos / 390 MB subidos** por HTTPS con pinning, por trozos reanudables;
+  2ª copia **0 subidos / sin cambios** (garantía "no duplica" en vivo en Android).
+- Firewall: NO hizo falta regla (el móvil alcanzó el PC directamente en la WiFi privada).
+- ⚠️ Limpieza hecha: servidor parado, **`.e2e` borrado** (contenía archivos reales + clave
+  privada + token) y carpeta de prueba del móvil borrada.
+- Nota: el móvil quedó con la app emparejada a un servidor de prueba que ya no existe; el
+  usuario puede "Desemparejar" en la app cuando quiera.
 - ⏳ **Copia diaria en segundo plano** con WorkManager (restricciones: WiFi y cargando).
   El `DailyScheduler` actual (Timer) solo corre con la app abierta; Android necesita
   WorkManager para ejecutar en segundo plano.
