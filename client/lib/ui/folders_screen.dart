@@ -6,11 +6,15 @@
 /// eligen; la copia se lanza desde la pantalla de inicio.
 library;
 
+import 'dart:io';
+
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
 
 import '../app_state.dart';
+import '../platform/storage_access.dart';
+import 'folder_browser_screen.dart';
 
 class FoldersScreen extends StatelessWidget {
   const FoldersScreen({super.key});
@@ -18,9 +22,34 @@ class FoldersScreen extends StatelessWidget {
   Future<void> _addFolder(BuildContext context) async {
     final appState = AppScope.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final path = await FilePicker.platform.getDirectoryPath(
-      dialogTitle: 'Elige una carpeta para respaldar',
-    );
+    final navigator = Navigator.of(context);
+
+    final String? path;
+    if (Platform.isAndroid) {
+      // Android: necesitamos "acceso a todos los archivos" y usamos un explorador
+      // propio (el selector del sistema da URIs que el escáner no puede leer).
+      if (!await StorageAccess.isGranted()) {
+        final granted = await StorageAccess.request();
+        if (!granted) {
+          messenger.showSnackBar(const SnackBar(
+            content: Text(
+              'Necesito "acceso a todos los archivos" para leer tus carpetas. '
+              'Actívalo en los ajustes de la app.',
+            ),
+          ));
+          return;
+        }
+      }
+      path = await navigator.push<String>(
+        MaterialPageRoute<String>(builder: (_) => const FolderBrowserScreen()),
+      );
+    } else {
+      // Windows (y otros): el selector del sistema devuelve una ruta real.
+      path = await FilePicker.platform.getDirectoryPath(
+        dialogTitle: 'Elige una carpeta para respaldar',
+      );
+    }
+
     if (path == null) return; // el usuario canceló
     if (appState.folders.contains(path)) {
       messenger.showSnackBar(

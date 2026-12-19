@@ -32,6 +32,8 @@ dependencies:
 
   # Móvil (Android): escaneo del QR de emparejar con la cámara
   mobile_scanner: ^5.2.3
+  # Móvil (Android): permiso de "acceso a todos los archivos" para leer carpetas
+  permission_handler: ^11.3.1
 
 dev_dependencies:
   flutter_test:
