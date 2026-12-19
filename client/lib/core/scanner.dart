@@ -96,18 +96,28 @@ class Scanner {
   bool _isFileExcluded(String name) =>
       excludedFileGlobs.any((re) => re.hasMatch(name));
 
+  /// Último segmento de una ruta, admitiendo separadores de Windows (`\`) y
+  /// POSIX (`/`) con independencia del sistema donde se ejecute. No usamos
+  /// `p.basename`, que parte según la plataforma (en Linux no reconoce `\`),
+  /// para que el prefijo de una carpeta Windows sea estable en cualquier lado.
+  static String _lastSegment(String path) {
+    final parts = path
+        .replaceAll('\\', '/')
+        .split('/')
+        .where((s) => s.isNotEmpty && s != '.')
+        .toList();
+    return parts.isEmpty ? '' : parts.last;
+  }
+
   /// Calcula un prefijo único y seguro por cada carpeta (su nombre; si dos
   /// carpetas comparten nombre, se añade un sufijo numérico).
   static Map<String, String> prefixesFor(List<String> folders) {
     final result = <String, String>{};
     final used = <String>{};
     for (final folder in folders) {
-      var base = p.basename(p.normalize(folder));
-      if (base.isEmpty || base == '.' || base == p.separator) {
-        // Raíz de una unidad (p. ej. "C:\\"): usamos la letra.
-        base = p.rootPrefix(folder).replaceAll(RegExp(r'[:\\/]'), '');
-        if (base.isEmpty) base = 'raiz';
-      }
+      // Raíz de unidad ("C:\\") → safeDeviceName deja la letra ("C");
+      // ruta vacía o "/" → base vacía → cae al 'carpeta' de reserva.
+      final base = _lastSegment(folder);
       String prefix;
       try {
         prefix = safeDeviceName(base);
