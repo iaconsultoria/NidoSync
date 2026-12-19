@@ -89,11 +89,11 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.nidosync" "\0"
+            VALUE "CompanyName", "Carmen Prieto Mendoza" "\0"
             VALUE "FileDescription", "nidosync_client" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "nidosync_client" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.nidosync. All rights reserved." "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 Carmen Prieto Mendoza. All rights reserved." "\0"
             VALUE "OriginalFilename", "nidosync_client.exe" "\0"
             VALUE "ProductName", "nidosync_client" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"

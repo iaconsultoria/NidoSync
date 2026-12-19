@@ -8,7 +8,7 @@ never over the internet, no router ports opened, no cloud, no third parties.
 
 > 🇪🇸 Versión en español: [README.md](README.md)
 
-> **License:** [PolyForm Perimeter 1.0.1](LICENSE) · Source-available: free to use, paid to resell. Created by **IA-Consultoría**.
+> **License:** [PolyForm Perimeter 1.0.1](LICENSE) · Source-available: free to use, paid to resell. Author: **Carmen Prieto Mendoza**; commercial exploitation managed by **IA-Consultoría**.
 
 ---
 
@@ -103,13 +103,15 @@ See [LICENSE](LICENSE).
 In plain words:
 
 - ✅ **Use it for free** for any purpose (at home or inside your company) and modify it for yourself.
-- ✅ You may share it **keeping the credits** (the IA-Consultoría notice).
+- ✅ You may share it **keeping the credits** (the author's copyright notice).
 - ❌ You may **not resell it** or offer a product/service that **competes** with NidoSync.
 - 💼 Commercial use or reselling? Talk to the association: **info@ia-consultoria.com**.
 
-Created and maintained by the **Asociación para la innovación y automatización en
-consultoría tecnológica e inteligencia artificial (IA-Consultoría)**.
+A work by **Carmen Prieto Mendoza** (author and rights holder). The **commercial
+exploitation** is assigned to the **Asociación para la innovación y automatización en
+consultoría tecnológica e inteligencia artificial (IA-Consultoría)** for as long as the
+association exists; if it is dissolved, the rights revert to the author.
 
-> Required Notice: Copyright © 2026 Asociación para la innovación y automatización en
-> consultoría tecnológica e inteligencia artificial (IA-Consultoría) ·
-> https://ia-consultoria.com · info@ia-consultoria.com
+> Required Notice: Copyright © 2026 Carmen Prieto Mendoza · Commercial exploitation and
+> licensing assigned to the Asociación IA-Consultoría
+> (https://ia-consultoria.com · info@ia-consultoria.com)

@@ -23,4 +23,5 @@ python3 -m venv .venv
 ```
 
 Licencia: [PolyForm Perimeter 1.0.1](../LICENSE) (código visible; gratis para usar,
-de pago para revender). Creado por IA-Consultoría.
+de pago para revender). Autora: Carmen Prieto Mendoza; explotación comercial a cargo
+de IA-Consultoría (info@ia-consultoria.com).

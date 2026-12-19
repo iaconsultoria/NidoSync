@@ -178,8 +178,18 @@ Motivos:
 1.0.1** (source-available). Motivo del usuario (IA-Consultoría): quiere que sea gratis
 de usar (incluso por empresas para sí) pero **reservarse la reventa/comercialización**
 (doble licencia: gratis + comercial de pago negociada con la asociación). El "Required
-Notice" obliga a citar a IA-Consultoría. No es "open source" formal. Titular/autor único:
-conserva derecho a relicenciar versiones futuras.
+Notice" obliga a citar a la autora. No es "open source" formal.
+
+**Autoría (2026-12-19) — IMPORTANTE:** la **autora y titular** del software es
+**Carmen Prieto Mendoza** (lo desarrolla con sus recursos, sin cobrar de la asociación).
+A IA-Consultoría le **cede la explotación comercial** mientras la asociación exista; si
+la asociación se disuelve, **los derechos revierten a la autora**. Carmen **no cobra** por
+el software mientras lo explote la asociación. Reflejado en: `LICENSE` (Required Notice),
+`README.md`, `README.en.md`, `CONTRIBUTING.md`, `server/README.md` y la metadata del `.exe`
+(`client/windows/runner/Runner.rc`: CompanyName + LegalCopyright). **Contacto comercial:**
+`info@ia-consultoria.com`. **Email de la autora:** `creacionescpm@gmail.com`.
+Autoría de los commits: **`Carmen Prieto Mendoza <creacionescpm@gmail.com>`** (historial
+reescrito a su nombre).
 
 ---
 
@@ -194,7 +204,8 @@ conserva derecho a relicenciar versiones futuras.
 
 ## Publicación en GitHub (2026-12-18)
 - Repo **privado** `iaconsultoria/NidoSync` (ORGANIZACIÓN `iaconsultoria`, no la cuenta
-  `Odoolibre`). Primer commit subido. Autor de commits: `IA-Consultoria <info@ia-consultoria.com>`.
+  `Odoolibre`). Autora de commits (desde 2026-12-19): `Carmen Prieto Mendoza <creacionescpm@gmail.com>`
+  (antes figuraba `IA-Consultoria`; historial reescrito con `git filter-branch` + force-push).
 - Subida: la cuenta usa SSH pero la clave no está autorizada aquí → se usó
   `gh auth setup-git` + remote **HTTPS** (con el token de `gh`). Recordarlo al volver a subir.
 - **Decisión del usuario (2026-12-18): mantener PRIVADO hasta TERMINAR el proyecto; luego
