@@ -30,6 +30,9 @@ dependencies:
   launch_at_startup: ^0.3.0
   package_info_plus: ^8.0.0
 
+  # Móvil (Android): escaneo del QR de emparejar con la cámara
+  mobile_scanner: ^5.2.3
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

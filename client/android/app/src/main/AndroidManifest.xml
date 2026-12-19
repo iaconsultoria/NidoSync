@@ -1,6 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Cámara: para escanear el QR de emparejamiento (mobile_scanner). -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+
     <application
-        android:label="nidosync_client"
+        android:label="NidoSync"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

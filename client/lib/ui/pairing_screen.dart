@@ -17,6 +17,7 @@ import '../core/api_client.dart';
 import '../core/models.dart';
 import '../core/pathsafe.dart';
 import '../core/secure_store.dart';
+import 'qr_scan_screen.dart';
 
 class PairingScreen extends StatefulWidget {
   const PairingScreen({super.key});
@@ -79,6 +80,17 @@ class _PairingScreenState extends State<PairingScreen> {
             'No reconozco esos datos. Pega el texto que aparece bajo el QR '
             '(empieza por "{").';
       });
+    }
+  }
+
+  /// Abre la cámara para leer el QR (solo Android) y, si lee algo, lo vuelca en
+  /// el cuadro de datos (que a su vez lo interpreta como si se hubiera pegado).
+  Future<void> _scanQr() async {
+    final result = await Navigator.of(context).push<String>(
+      MaterialPageRoute<String>(builder: (_) => const QrScanScreen()),
+    );
+    if (result != null && result.isNotEmpty) {
+      _dataController.text = result;
     }
   }
 
@@ -194,10 +206,28 @@ class _PairingScreenState extends State<PairingScreen> {
               const SizedBox(height: 8),
               Text(
                 'En el servidor, ejecuta el comando de emparejar y verás un '
-                'código y un texto. Pega aquí ese texto (el que empieza por "{").',
+                'código QR y un texto. Escanéalo con la cámara, o pega el texto '
+                '(el que empieza por "{").',
                 style: theme.textTheme.bodyMedium,
               ),
               const SizedBox(height: 24),
+              if (Platform.isAndroid) ...[
+                FilledButton.tonalIcon(
+                  onPressed: _busy ? null : _scanQr,
+                  icon: const Icon(Icons.qr_code_scanner),
+                  label: const Text('Escanear QR con la cámara'),
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'O pega el texto del código a mano:',
+                  style: theme.textTheme.bodySmall
+                      ?.copyWith(color: theme.colorScheme.outline),
+                ),
+                const SizedBox(height: 8),
+              ],
               TextField(
                 controller: _dataController,
                 minLines: 3,
