@@ -68,8 +68,8 @@ Interfaz del cliente de escritorio (Windows). Imágenes con **datos de ejemplo**
 | Fase | Componente | Estado |
 |------|------------|--------|
 | 1 | **Servidor** (Python / FastAPI / systemd) | ✅ Funcional y con pruebas |
-| 2 | **Cliente Windows** (Flutter) | 🚧 En construcción |
-| 3 | **Cliente Android** (Flutter) | 🚧 En construcción |
+| 2 | **Cliente Windows** (Flutter) | ✅ Funcional (probado) |
+| 3 | **Cliente Android** (Flutter) | ✅ Funcional (probado en móvil real) |
 
 ---
 

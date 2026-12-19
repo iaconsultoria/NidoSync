@@ -65,8 +65,8 @@ Desktop client UI (Windows). Images use **sample data**.
 | Phase | Component | Status |
 |-------|-----------|--------|
 | 1 | **Server** (Python / FastAPI / systemd) | ✅ Working, tested |
-| 2 | **Windows client** (Flutter) | 🚧 In progress |
-| 3 | **Android client** (Flutter) | 🚧 In progress |
+| 2 | **Windows client** (Flutter) | ✅ Working (tested) |
+| 3 | **Android client** (Flutter) | ✅ Working (tested on a real phone) |
 
 ---
 
