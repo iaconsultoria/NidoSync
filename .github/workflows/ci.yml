@@ -1,0 +1,63 @@
+name: CI (pruebas)
+
+# Pruebas automáticas en cada cambio: analiza y prueba el cliente Flutter
+# y ejecuta las pruebas del servidor (pytest). No compila ejecutables.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# Versiones fijadas para que el runner compile/prueba igual que en local.
+env:
+  FLUTTER_VERSION: "3.50.3"
+  PYTHON_VERSION: "3.11"
+
+jobs:
+  cliente:
+    name: Cliente Flutter (análisis + pruebas)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Descargar dependencias
+        run: flutter pub get
+
+      - name: Analizar
+        run: flutter analyze
+
+      - name: Pruebas
+        run: flutter test
+
+  servidor:
+    name: Servidor Python (pytest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+
+      - name: Instalar dependencias de desarrollo
+        run: pip install -r requirements-dev.txt
+
+      - name: Pruebas
+        run: python -m pytest

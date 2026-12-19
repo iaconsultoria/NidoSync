@@ -1,6 +1,6 @@
 # Estado del proyecto NidoSync
 
-_Última actualización: 2026-12-18_
+_Última actualización: 2026-12-19_
 
 Documento de trabajo para seguir el avance por fases. (No es documentación de uso;
 para eso está el [README](../README.md).)
@@ -203,8 +203,18 @@ conserva derecho a relicenciar versiones futuras.
   "Required Notice" (se dedujo del email; ¿es la correcta?).
 
 ## Pendientes transversales (antes de hacerlo público)
-- GitHub Actions: compilar APK (Android) y .exe (Windows) en cada versión, **resolviendo
-  el ATL de forma limpia** en el runner (sin el apaño manual del toolset de esta máquina).
+- ✅ **GitHub Actions (2026-12-19):** creados dos workflows en `.github/workflows/`:
+  - `ci.yml` — en cada push/PR a `main`: `flutter analyze` + `flutter test` (cliente)
+    y `pytest` (servidor). Flutter fijado a **3.50.3**, Python a **3.11**.
+  - `build.yml` — al etiquetar una versión (`v*`) o a mano: compila el **.exe portable**
+    de Windows (comprime `build/windows/x64/runner/Release` en un `.zip`) y el **.apk**
+    de Android (firmado con la clave de depuración, vale para sideload en casa), sube
+    ambos como artefactos y, en etiquetas, los **adjunta a una Release** de GitHub.
+  - **ATL resuelto de forma limpia:** el runner `windows-latest` ya trae ATL/ATLMFC en el
+    toolset por defecto → no hace falta el apaño manual de copiar `atlmfc` entre toolsets.
+  - `flutter analyze` verificado en local: **0 problemas** (el CI no saldrá en rojo por ahí).
+  - ⏳ **Pendiente: empujar a GitHub** para ver los workflows en verde (no se pueden probar
+    en local; Actions solo corre en GitHub). Falta decidir con el usuario cuándo subir.
 - Capturas de pantalla en el README.
 - Hacer el repo **público** cuando el usuario lo diga.
 
