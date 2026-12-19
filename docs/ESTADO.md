@@ -245,10 +245,23 @@ misma WiFi (`192.168.0.14`). Pasos que funcionaron:
   privada + token) y carpeta de prueba del móvil borrada.
 - Nota: el móvil quedó con la app emparejada a un servidor de prueba que ya no existe; el
   usuario puede "Desemparejar" en la app cuando quiera.
-- ⏳ **Copia diaria en segundo plano** con WorkManager (restricciones: WiFi y cargando).
-  El `DailyScheduler` actual (Timer) solo corre con la app abierta; Android necesita
-  WorkManager para ejecutar en segundo plano.
-- ⏳ **Re-programar tras reiniciar** el móvil (BOOT_COMPLETED).
+- ✅ **Copia diaria en segundo plano (2026-12-19)** con WorkManager
+  (`lib/platform/background_backup.dart`). Tarea periódica con restricciones
+  **red no medida (WiFi) + cargando**, que reutiliza `shouldRunBackup` + `AppState.backupNow`
+  en un isolate headless. Se programa al emparejar y al activar la copia automática; se
+  cancela al desactivarla o desemparejar (ganchos en `main.dart`, `settings_screen`,
+  `pairing_screen`, `home_screen`). En Windows sigue el `Timer` (`DailyScheduler`).
+  - **Saga de versiones de `workmanager`:** `0.5.2` usa el embedding v1 (ya eliminado de
+    Flutter) → no compila; `0.9.3` (federado) compila el plugin pero **no enlaza** bajo AGP 9
+    (`GeneratedPluginRegistrant: cannot find symbol WorkmanagerPlugin`); **`^0.10.0` compila
+    y enlaza bien**. API: `registerPeriodicTask(..., existingWorkPolicy: ExistingPeriodicWorkPolicy.keep)`,
+    `Constraints(networkType: NetworkType.unmetered, requiresCharging: true)`.
+  - **APK + .exe validados en CI** con workmanager 0.10. `analyze` limpio, 49 pruebas verdes.
+  - ⏳ **Pendiente de verificar en el móvil** que la tarea queda registrada y que ejecuta la
+    copia (requiere WiFi+cargando+tiempo y un servidor; el USB de pruebas va a 0,2 MB/s, lo
+    que ralentiza instalar). Para probar sin UI: `adb shell dumpsys jobscheduler | grep nidosync`.
+- ✅ **Re-programar tras reiniciar**: lo hace **WorkManager por sí mismo** (persiste y
+  reprograma tras el reinicio); no hace falta un receptor BOOT_COMPLETED propio.
 - ⏳ **Guía de batería** (excluir de la optimización de batería).
 - Antes de compilar Android en local: `flutter doctor --android-licenses` (aceptar licencias).
 
