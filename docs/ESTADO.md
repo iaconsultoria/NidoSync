@@ -202,8 +202,18 @@ código; el `.apk` ya compila en el CI (ver `build.yml`).
   `win32`, sin conflicto). Nueva `lib/ui/qr_scan_screen.dart` (solo Android) que lee el
   QR y vuelca su texto en el flujo de emparejar existente. Botón "Escanear QR" en
   `pairing_screen.dart` solo con `Platform.isAndroid`; en Windows sigue el pegado. Permiso
-  `CAMERA` en el manifest + `android:label="NidoSync"`. **APK y .exe validados en CI.**
-  ⏳ **Falta probar en un móvil real** (cámara, permiso de cámara).
+  `CAMERA` en el manifest + `android:label="NidoSync"`.
+  - ✅ **PROBADO EN MÓVIL REAL (ZTE A2023G, 2026-12-19):** vía `adb` (SDK en
+    `~/AppData/Local/Android/Sdk/platform-tools`; licencias aceptadas con
+    `yes | flutter doctor --android-licenses`). La cámara abre, lee el QR y rellena el
+    recuadro; con QR de prueba da "no encuentro el servidor" (lo esperado). Para probar se
+    generó un QR de ejemplo en SVG (`qrcode` del venv del servidor, sin PNG → `SvgPathImage`).
+  - 🐛→✅ **BUG release encontrado y arreglado:** en **debug** la cámara va, pero en
+    **release** (lo que distribuye el CI) fallaba con `NullPointerException` de
+    `mobile_scanner` (R8/minificado de AGP 9 elimina clases que ML Kit usa por reflexión).
+    **Fix:** `isMinifyEnabled = false` + `isShrinkResources = false` en el bloque `release`
+    de `android/app/build.gradle.kts`. Validado en el móvil con la release local.
+  - Mejora: nombre de equipo por defecto en Android pasa de "localhost" a "MiMovil".
 - ⏳ **Permisos de almacenamiento** (`MANAGE_EXTERNAL_STORAGE`) para leer las carpetas.
   OJO: hay que decidir/validar en el móvil si `file_picker.getDirectoryPath()` en Android
   devuelve una ruta real de `dart:io` (con "acceso a todos los archivos") o un URI SAF

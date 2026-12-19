@@ -51,9 +51,16 @@ class _PairingScreenState extends State<PairingScreen> {
 
   String _defaultDeviceName() {
     try {
-      return safeDeviceName(Platform.localHostname);
+      final host = Platform.localHostname.trim();
+      // En Android, localHostname suele ser "localhost" (poco útil como nombre
+      // de carpeta en el servidor); usamos un genérico editable por el usuario.
+      if (Platform.isAndroid &&
+          (host.isEmpty || host.toLowerCase() == 'localhost')) {
+        return 'MiMovil';
+      }
+      return safeDeviceName(host);
     } catch (_) {
-      return 'MiPC';
+      return Platform.isAndroid ? 'MiMovil' : 'MiPC';
     }
   }
 

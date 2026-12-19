@@ -36,6 +36,12 @@ android {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
+            // Desactivamos el minificado/R8: en release llegaba a eliminar clases
+            // que ML Kit (usado por mobile_scanner para leer el QR) carga por
+            // reflexión, y la cámara fallaba con NullPointerException. La app se
+            // distribuye por instalación manual, así que el tamaño no es crítico.
+            isMinifyEnabled = false
+            isShrinkResources = false
         }
     }
 }
