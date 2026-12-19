@@ -17,6 +17,7 @@ import '../core/api_client.dart';
 import '../core/models.dart';
 import '../core/pathsafe.dart';
 import '../core/secure_store.dart';
+import '../platform/background_backup.dart';
 import 'qr_scan_screen.dart';
 
 class PairingScreen extends StatefulWidget {
@@ -155,6 +156,11 @@ class _PairingScreenState extends State<PairingScreen> {
         deviceName: resp.deviceName,
       );
       await appState.savePairing(server, resp.token);
+
+      // En Android, dejar programada la copia diaria en segundo plano.
+      if (Platform.isAndroid && appState.settings.autoEnabled) {
+        await scheduleDailyBackup();
+      }
 
       if (!mounted) return;
       messenger.showSnackBar(

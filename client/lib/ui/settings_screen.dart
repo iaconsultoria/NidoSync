@@ -13,6 +13,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
+import '../platform/background_backup.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -119,7 +120,15 @@ class SettingsScreen extends StatelessWidget {
                   'Hacer la copia sola, una vez al día, cuando estés en casa.',
                 ),
                 value: appState.autoEnabled,
-                onChanged: (v) => appState.setAutoEnabled(v),
+                onChanged: (v) async {
+                  await appState.setAutoEnabled(v);
+                  // En Android, activar/cancelar la tarea de segundo plano.
+                  if (v) {
+                    await scheduleDailyBackup();
+                  } else {
+                    await cancelDailyBackup();
+                  }
+                },
               ),
               ListTile(
                 enabled: appState.autoEnabled,
@@ -134,8 +143,11 @@ class SettingsScreen extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                 child: Text(
-                  'El horario empezará a funcionar cuando activemos la ejecución '
-                  'en segundo plano en Windows (siguiente fase).',
+                  Platform.isAndroid
+                      ? 'La copia automática se ejecuta en segundo plano cuando el '
+                          'móvil está cargando y conectado a una red WiFi.'
+                      : 'La copia automática se ejecuta mientras NidoSync está '
+                          'abierto (minimizado en la bandeja).',
                   style: theme.textTheme.bodySmall
                       ?.copyWith(color: theme.colorScheme.outline),
                 ),

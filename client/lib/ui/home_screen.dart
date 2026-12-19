@@ -6,12 +6,15 @@
 /// paso de integración con Windows.
 library;
 
+import 'dart:io';
+
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
 import '../core/backup_runner.dart';
 import '../core/secure_store.dart';
+import '../platform/background_backup.dart';
 import 'folders_screen.dart';
 import 'format.dart';
 import 'history_screen.dart';
@@ -43,7 +46,10 @@ class HomeScreen extends StatelessWidget {
         ],
       ),
     );
-    if (ok == true) await appState.unpair();
+    if (ok == true) {
+      await appState.unpair();
+      if (Platform.isAndroid) await cancelDailyBackup();
+    }
   }
 
   void _openFolders(BuildContext context) {

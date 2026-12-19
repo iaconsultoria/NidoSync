@@ -7,6 +7,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import 'app.dart';
 import 'app_state.dart';
+import 'platform/background_backup.dart';
 import 'platform/daily_scheduler.dart';
 import 'platform/windows_integration.dart';
 
@@ -24,6 +25,11 @@ Future<void> main() async {
     );
   }
 
+  // En Android, preparar la copia en segundo plano (WorkManager).
+  if (Platform.isAndroid) {
+    await initBackgroundBackup();
+  }
+
   final state = await AppState.create();
 
   final integration = Platform.isWindows ? WindowsIntegration(state) : null;
@@ -35,5 +41,12 @@ Future<void> main() async {
   if (integration != null) {
     await integration.start();
     DailyScheduler(state).start();
+  }
+
+  // En Android, programar la copia diaria en segundo plano si procede.
+  if (Platform.isAndroid &&
+      state.isPaired &&
+      state.settings.autoEnabled) {
+    await scheduleDailyBackup();
   }
 }
