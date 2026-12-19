@@ -6,7 +6,9 @@ plugins {
 
 android {
     namespace = "com.nidosync.nidosync_client"
-    compileSdk = flutter.compileSdkVersion
+    // Algunos plugins (file_picker vía flutter_plugin_android_lifecycle) exigen
+    // compilar contra API 36 o superior; flutter.compileSdkVersion resolvía a 34.
+    compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
