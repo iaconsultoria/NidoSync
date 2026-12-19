@@ -223,9 +223,23 @@ reescrito a su nombre).
     ambos como artefactos y, en etiquetas, los **adjunta a una Release** de GitHub.
   - **ATL resuelto de forma limpia:** el runner `windows-latest` ya trae ATL/ATLMFC en el
     toolset por defecto → no hace falta el apaño manual de copiar `atlmfc` entre toolsets.
-  - `flutter analyze` verificado en local: **0 problemas** (el CI no saldrá en rojo por ahí).
-  - ⏳ **Pendiente: empujar a GitHub** para ver los workflows en verde (no se pueden probar
-    en local; Actions solo corre en GitHub). Falta decidir con el usuario cuándo subir.
+  - `flutter analyze` verificado en local: **0 problemas**.
+  - ✅ **CI en verde** (2026-12-19): cliente (análisis + 49 pruebas) y servidor (pytest).
+    Hizo falta arreglar `scanner_test` en Linux: `prefixesFor` usaba `p.basename` (depende
+    de la plataforma); ahora el prefijo admite `\` y `/` en cualquier sistema.
+  - ✅ **`build.yml` validado de punta a punta** (2026-12-19, lanzado con `workflow_dispatch`):
+    genera `NidoSync-windows-portable.zip` (~12 MB) y `NidoSync-android-apk` (~23 MB).
+    - **Windows (.exe):** compila a la primera → **el ATL ya no da problema en el runner**
+      (gran pendiente resuelto, sin el apaño manual del toolset).
+    - **Android (.apk):** costó 4 intentos. El módulo de **`file_picker` 8.x** se compila
+      contra API 34 y **`flutter_plugin_android_lifecycle`** exige **36+**. Subir `file_picker`
+      a 13 choca con el `win32` de `launch_at_startup` (no se tocó, para no romper Windows).
+      Solución: **forzar `compileSdk = 36` en todos los módulos Android** desde
+      `android/build.gradle.kts` (por reflexión; override en su propio bloque `subprojects`
+      con guarda `state.executed` para evitar el error "afterEvaluate when already evaluated").
+      La app también fija `compileSdk = 36` en `android/app/build.gradle.kts`.
+  - ℹ️ Aviso menor de GitHub: algunas actions usan Node 20 (obsoleto) → subir versiones más
+    adelante (checkout, setup-java@v5, upload-artifact, setup-python).
 - Capturas de pantalla en el README.
 - Hacer el repo **público** cuando el usuario lo diga.
 
