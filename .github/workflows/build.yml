@@ -28,7 +28,7 @@ jobs:
       run:
         working-directory: client
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Instalar Flutter
         uses: subosito/flutter-action@v2
@@ -50,7 +50,7 @@ jobs:
           Compress-Archive -Path "$out/*" -DestinationPath "NidoSync-windows-portable.zip" -Force
 
       - name: Subir artefacto
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: NidoSync-windows-portable
           path: client/NidoSync-windows-portable.zip
@@ -63,10 +63,10 @@ jobs:
       run:
         working-directory: client
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Instalar Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "17"
@@ -88,7 +88,7 @@ jobs:
         run: cp build/app/outputs/flutter-apk/app-release.apk NidoSync-android.apk
 
       - name: Subir artefacto
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: NidoSync-android-apk
           path: client/NidoSync-android.apk
@@ -103,12 +103,12 @@ jobs:
       contents: write
     steps:
       - name: Descargar artefactos
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: artefactos
 
       - name: Adjuntar a la Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: |
             artefactos/NidoSync-windows-portable/NidoSync-windows-portable.zip
