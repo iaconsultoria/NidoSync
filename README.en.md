@@ -74,9 +74,13 @@ Desktop client UI (Windows). Images use **sample data**.
 
 Your server needs a **fixed LAN IP** (e.g. `192.168.1.50`).
 
+The repository is public, so the easiest way is to clone it on the server (you can
+also copy the `server/` folder with a USB stick or `scp`):
+
 ```bash
-cd server
-sudo ./install.sh --bind-host 192.168.1.50
+git clone https://github.com/iaconsultoria/NidoSync.git
+cd NidoSync/server
+sudo bash install.sh --bind-host 192.168.1.50
 ```
 
 Then pair a device:
