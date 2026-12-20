@@ -1,9 +1,48 @@
 # Estado del proyecto NidoSync
 
-_Última actualización: 2026-12-19_
+_Última actualización: 2026-12-20_
 
 Documento de trabajo para seguir el avance por fases. (No es documentación de uso;
 para eso está el [README](../README.md).)
+
+---
+
+## 🏠 Despliegue en producción (2026-12-20)
+
+NidoSync pasó de "probado" a **funcionando en casa de verdad**:
+
+- **Servidor real instalado** en el PC Ubuntu de casa (host `Asus-N550JK`, IP LAN
+  `192.168.0.19`, usuario `usuario`, Ubuntu 24.04, Python 3.12). Lo instaló la autora
+  a mano: clonó el repo en el servidor (`gh auth login` + `gh repo clone`) y ejecutó
+  `sudo bash install.sh --bind-host 192.168.0.19`. Escucha en `https://192.168.0.19:8787`
+  (solo LAN), con su certificado propio. **Verificado alcanzable** desde el PC Windows
+  (`GET /api/v1/whoami` → 200).
+- 🐛→✅ **Bug del instalador arreglado (PR #2):** `/etc/nidosync` se creaba como root pero
+  `nidosync-admin init` corre como el usuario del servicio → `PermissionError` al escribir
+  `config.yaml`. Arreglado creando la carpeta con `install -d -o RUN_USER`.
+- **Equipos emparejados con el servidor real:** móvil **Android** (por QR) y **PC Windows**
+  (pegando el JSON de emparejado). **Copia real confirmada por el servidor** (`nidosync-admin
+  status`). En Android hizo falta conceder el permiso "Acceso a todos los archivos"
+  (`MANAGE_EXTERNAL_STORAGE`) para que el explorador viera los archivos.
+- **App de escritorio instalada de forma permanente** en `%LOCALAPPDATA%\Programs\NidoSync`
+  (se usó el `.exe` portable del CI), con accesos directos en Escritorio y Menú Inicio. El
+  emparejado sobrevive a mover la carpeta porque el token vive en el Almacén de credenciales
+  de Windows.
+- **GitHub Actions actualizadas (PR #1):** checkout v7, setup-python v7, setup-java v6,
+  upload-artifact v7, download-artifact v8, action-gh-release v3 (quita el aviso de Node 20).
+- **Repo hecho PÚBLICO** (antes privado), tras verificar que no hay secretos versionados.
+  Política: las aportaciones de terceros solo se fusionan **tras revisión** (los de fuera
+  forkean y abren PR; fusionar es privilegio de colaboradores). Sin protección de rama por ahora.
+
+### ⏳ Pendiente tras el despliegue
+- **La copia PROGRAMADA (automática a una hora) no saltó** en la prueba. A depurar:
+  - **Windows:** el `DailyScheduler` solo corre con la app abierta en la bandeja → hay que
+    activar "arrancar con Windows" y no cerrarla del todo.
+  - **Android:** WorkManager **no es puntual** (ventana de ~1 h), exige **cargando + WiFi**, y
+    la app debe estar **excluida de la optimización de batería** (botón "trabajar en segundo
+    plano" en Ajustes). La copia **manual** ("Subir ahora") sí funciona.
+- Copia servidor→disco externo: la gestiona la autora por su cuenta (el externo se apaga tras
+  copiar); NidoSync guarda en el disco interno, siempre disponible.
 
 ---
 

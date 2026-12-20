@@ -77,12 +77,17 @@ Interfaz del cliente de escritorio (Windows). Imágenes con **datos de ejemplo**
 
 > Necesitas tu servidor con una **IP fija en la red local** (por ejemplo `192.168.1.50`).
 
-1. Copia la carpeta `server/` al servidor (por ejemplo con un USB o `scp`).
-2. Entra en ella y lanza el instalador indicando la IP de tu servidor:
+1. Pon el código en el servidor. Como el repositorio es público, lo más cómodo es
+   clonarlo directamente (también puedes copiar la carpeta `server/` con un USB o `scp`):
 
    ```bash
-   cd server
-   sudo ./install.sh --bind-host 192.168.1.50
+   git clone https://github.com/iaconsultoria/NidoSync.git
+   ```
+2. Entra en la carpeta `server/` y lanza el instalador indicando la IP de tu servidor:
+
+   ```bash
+   cd NidoSync/server
+   sudo bash install.sh --bind-host 192.168.1.50
    ```
 
    El instalador:
