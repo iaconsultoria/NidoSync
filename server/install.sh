@@ -87,7 +87,10 @@ python3 -m venv "$INSTALL_DIR/venv"
 "$INSTALL_DIR/venv/bin/pip" install "$SCRIPT_DIR"
 
 echo "==> Inicializando configuracion y certificado..."
-mkdir -p /etc/nidosync
+# /etc/nidosync debe pertenecer a RUN_USER: el comando `init` se ejecuta como ese
+# usuario (sudo -u) y tiene que poder escribir config.yaml ahi. Si se crea como
+# root (mkdir), init falla con "Permission denied" al guardar la configuracion.
+install -d -o "$RUN_USER" -g "$RUN_USER" /etc/nidosync
 install -d -o "$RUN_USER" -g "$RUN_USER" "$DATA_DIR" "$STATE_DIR"
 sudo -u "$RUN_USER" "$INSTALL_DIR/venv/bin/nidosync-admin" init \
   --config "$CONFIG_FILE" \
