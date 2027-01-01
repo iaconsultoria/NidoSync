@@ -65,7 +65,15 @@ Future<void> initBackgroundBackup() async {
   await Workmanager().initialize(backgroundCallbackDispatcher);
 }
 
-/// Programa (o conserva) la tarea diaria con restricciones WiFi + cargando.
+/// Programa (o actualiza) la tarea diaria con la condición de **solo WiFi**.
+///
+/// Antes exigía además estar cargando (`requiresCharging`), y por eso la copia
+/// automática no saltaba si el móvil no estaba enchufado. Ahora basta con estar
+/// en WiFi (red sin coste), sin tener que cargar.
+///
+/// Usamos [ExistingPeriodicWorkPolicy.update] (no `keep`) para que, en móviles
+/// donde ya quedó registrada la tarea vieja (con "requiere cargando"), se
+/// actualice con la nueva condición sin tener que reinstalar.
 Future<void> scheduleDailyBackup() async {
   if (!Platform.isAndroid) return;
   await Workmanager().registerPeriodicTask(
@@ -73,10 +81,9 @@ Future<void> scheduleDailyBackup() async {
     _taskName,
     frequency: const Duration(hours: 1),
     constraints: Constraints(
-      networkType: NetworkType.unmetered, // WiFi (sin datos móviles)
-      requiresCharging: true,
+      networkType: NetworkType.unmetered, // WiFi (sin datos móviles), sin cargar
     ),
-    existingWorkPolicy: ExistingPeriodicWorkPolicy.keep,
+    existingWorkPolicy: ExistingPeriodicWorkPolicy.update,
     backoffPolicy: BackoffPolicy.linear,
     backoffPolicyDelay: const Duration(minutes: 15),
   );

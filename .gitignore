@@ -69,6 +69,8 @@ nidotest/
 scratch/
 tmp/
 .e2e/
+# Salida de las pruebas "golden" (capturas) cuando no coinciden: no versionar.
+client/test/failures/
 
 # --- Workaround local del toolset ATL (especifico de esta maquina) ---
 client/Directory.Build.props

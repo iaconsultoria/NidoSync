@@ -5,6 +5,10 @@
 /// de "acceso a todos los archivos" sí podemos recorrer el almacenamiento con
 /// `dart:io`, así que mostramos un explorador sencillo y devolvemos la RUTA REAL
 /// de la carpeta elegida (que el escáner sí sabe leer).
+///
+/// Muestra las subcarpetas (navegables) y también los archivos (solo para que
+/// se vea el contenido; no se eligen de uno en uno). Al pulsar "Usar esta
+/// carpeta" se respalda TODO lo que hay dentro: archivos y subcarpetas.
 library;
 
 import 'dart:io';
@@ -26,6 +30,7 @@ class FolderBrowserScreen extends StatefulWidget {
 class _FolderBrowserScreenState extends State<FolderBrowserScreen> {
   late String _current;
   List<Directory> _dirs = const [];
+  List<File> _files = const [];
   String? _error;
 
   @override
@@ -43,13 +48,25 @@ class _FolderBrowserScreenState extends State<FolderBrowserScreen> {
             .basename(a.path)
             .toLowerCase()
             .compareTo(p.basename(b.path).toLowerCase()));
+      // Los archivos se muestran solo para que se vea que la carpeta tiene
+      // contenido; no se seleccionan de uno en uno. Ocultamos los que empiezan
+      // por "." (ocultos) para no abrumar.
+      final files = entries.whereType<File>().where((f) {
+        return !p.basename(f.path).startsWith('.');
+      }).toList()
+        ..sort((a, b) => p
+            .basename(a.path)
+            .toLowerCase()
+            .compareTo(p.basename(b.path).toLowerCase()));
       setState(() {
         _dirs = dirs;
+        _files = files;
         _error = null;
       });
     } catch (_) {
       setState(() {
         _dirs = const [];
+        _files = const [];
         _error = 'No se puede abrir esta carpeta (sin permiso o sin acceso).';
       });
     }
@@ -75,6 +92,20 @@ class _FolderBrowserScreenState extends State<FolderBrowserScreen> {
         '${p.relative(_current, from: widget.rootPath)}';
   }
 
+  /// Resumen del contenido de la carpeta actual ("3 carpetas · 218 archivos").
+  String get _summary {
+    final parts = <String>[];
+    if (_dirs.isNotEmpty) {
+      parts.add('${_dirs.length} ${_dirs.length == 1 ? "carpeta" : "carpetas"}');
+    }
+    if (_files.isNotEmpty) {
+      parts.add(
+          '${_files.length} ${_files.length == 1 ? "archivo" : "archivos"}');
+    }
+    if (parts.isEmpty) return 'Vacía';
+    return parts.join(' · ');
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -87,6 +118,7 @@ class _FolderBrowserScreenState extends State<FolderBrowserScreen> {
             child: ListTile(
               leading: const Icon(Icons.folder_open),
               title: Text(_label, overflow: TextOverflow.ellipsis),
+              subtitle: _error == null ? Text(_summary) : null,
               trailing: _canGoUp
                   ? IconButton(
                       icon: const Icon(Icons.arrow_upward),
@@ -102,14 +134,29 @@ class _FolderBrowserScreenState extends State<FolderBrowserScreen> {
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: FilledButton.icon(
-            onPressed: () => Navigator.of(context).pop(_current),
-            icon: const Icon(Icons.check),
-            label: const Text('Usar esta carpeta'),
-            style: FilledButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 14),
-            ),
+          padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+                child: Text(
+                  'Se respaldará todo lo que haya dentro de esta carpeta '
+                  '(archivos y subcarpetas).',
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodySmall
+                      ?.copyWith(color: theme.colorScheme.outline),
+                ),
+              ),
+              FilledButton.icon(
+                onPressed: () => Navigator.of(context).pop(_current),
+                icon: const Icon(Icons.check),
+                label: Text('Respaldar «${p.basename(_current)}»'),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(48),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -122,12 +169,12 @@ class _FolderBrowserScreenState extends State<FolderBrowserScreen> {
         child: Padding(padding: const EdgeInsets.all(24), child: Text(_error!)),
       );
     }
-    if (_dirs.isEmpty) {
+    if (_dirs.isEmpty && _files.isEmpty) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Text(
-            'No hay subcarpetas aquí.\nPuedes elegir esta misma carpeta.',
+            'Esta carpeta está vacía.\nPuedes subir una carpeta o elegir otra.',
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium
                 ?.copyWith(color: theme.colorScheme.outline),
@@ -135,18 +182,71 @@ class _FolderBrowserScreenState extends State<FolderBrowserScreen> {
         ),
       );
     }
+    // Primero las carpetas (navegables), luego los archivos (solo informativos).
     return ListView.separated(
-      itemCount: _dirs.length,
+      itemCount: _dirs.length + _files.length,
       separatorBuilder: (_, _) => const Divider(height: 1),
       itemBuilder: (_, i) {
-        final d = _dirs[i];
+        if (i < _dirs.length) {
+          final d = _dirs[i];
+          return ListTile(
+            leading: Icon(Icons.folder, color: theme.colorScheme.primary),
+            title: Text(p.basename(d.path)),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => _enter(d),
+          );
+        }
+        final f = _files[i - _dirs.length];
         return ListTile(
-          leading: const Icon(Icons.folder),
-          title: Text(p.basename(d.path)),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () => _enter(d),
+          leading: Icon(_fileIcon(f.path), color: theme.colorScheme.outline),
+          title: Text(
+            p.basename(f.path),
+            style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+          ),
+          trailing: Text(
+            _fileSize(f),
+            style: theme.textTheme.bodySmall
+                ?.copyWith(color: theme.colorScheme.outline),
+          ),
+          // Los archivos no se seleccionan de uno en uno: se respalda la carpeta
+          // entera. Solo se muestran para que se vea el contenido.
+          enabled: false,
         );
       },
     );
+  }
+
+  /// Icono según la extensión (solo estético, para reconocer fotos/vídeos/etc.).
+  IconData _fileIcon(String path) {
+    final ext = p.extension(path).toLowerCase();
+    const images = {'.jpg', '.jpeg', '.png', '.gif', '.webp', '.heic', '.bmp'};
+    const videos = {'.mp4', '.mov', '.mkv', '.avi', '.3gp', '.webm'};
+    const audio = {'.mp3', '.wav', '.ogg', '.m4a', '.flac', '.aac'};
+    const docs = {'.pdf', '.doc', '.docx', '.txt', '.xls', '.xlsx', '.odt'};
+    if (images.contains(ext)) return Icons.image_outlined;
+    if (videos.contains(ext)) return Icons.movie_outlined;
+    if (audio.contains(ext)) return Icons.music_note_outlined;
+    if (docs.contains(ext)) return Icons.description_outlined;
+    return Icons.insert_drive_file_outlined;
+  }
+
+  /// Tamaño legible del archivo ("1,2 MB"). Si no se puede leer, cadena vacía.
+  String _fileSize(File f) {
+    int bytes;
+    try {
+      bytes = f.statSync().size;
+    } catch (_) {
+      return '';
+    }
+    if (bytes < 1024) return '$bytes B';
+    const units = ['KB', 'MB', 'GB', 'TB'];
+    double size = bytes / 1024;
+    var u = 0;
+    while (size >= 1024 && u < units.length - 1) {
+      size /= 1024;
+      u++;
+    }
+    final text = size >= 10 ? size.toStringAsFixed(0) : size.toStringAsFixed(1);
+    return '${text.replaceAll('.', ',')} ${units[u]}';
   }
 }
