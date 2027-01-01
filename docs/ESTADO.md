@@ -43,6 +43,34 @@ autora puede borrarla a mano del `data_dir` cuando quiera.
 porque cae en la **zona de gestos** del sistema (no es un bug de la app: con el dedo va
 bien; en automatización se resolvió cambiando a navegación de 3 botones).
 
+### 📆 Copia automática (Android): por qué no saltaba
+El job de WorkManager estaba **bien registrado** (confirmado con `dumpsys jobscheduler`:
+`Network type: NOT_METERED` = solo WiFi, `Required constraints: TIMING_DELAY CONNECTIVITY`,
+sin exigir cargar). La causa real de que **no saltara** era que la app **NO estaba excluida
+de la optimización de batería** (`dumpsys deviceidle whitelist` no la listaba); en móviles
+con gestor de batería agresivo el sistema congela la tarea. Se excluyó por adb; **la autora
+debe dejarlo marcado desde el botón "Permitir trabajar en segundo plano" de Ajustes** para
+que sea permanente. Comentario de `background_backup.dart` aclarado (PR #5). Falta solo
+observar un salto real (ventana ~1 h con el móvil en reposo + WiFi).
+
+### 🪟 Windows: arrancar con el sistema (para la copia programada)
+La copia **programada** de escritorio solo corre con la app abierta (el `DailyScheduler` es
+un `Timer`). Se comprobó que la app de escritorio estaba instalada
+(`%LOCALAPPDATA%\Programs\NidoSync\nidosync_client.exe`) pero **sin** entrada de arranque.
+Se creó la entrada en `HKCU\...\Run` (nombre `nidosync_client`, valor = ruta del exe entre
+comillas, idéntica a la de `launch_at_startup`), así la app arranca en bandeja al iniciar
+sesión y el horario diario queda activo. La autora puede verificar el interruptor "Arrancar
+con Windows" en Ajustes (saldrá activado).
+
+### 🏷️ Release v0.1.0 PUBLICADA
+Primera versión oficial. Tag `v0.1.0` en `main` → `build.yml` compiló el `.exe` portable de
+Windows y el `.apk` de Android y creó la **Release** en GitHub con ambos adjuntos.
+
+### ⏳ Único pendiente (depende de la autora)
+Limpiar la carpeta de prueba del **servidor** (`<data_dir>/MiMovil/NidoSyncPrueba`, ~206 MB,
+append-only). No hay acceso SSH por clave desde el PC (pide contraseña); la autora lo borra
+a mano cuando quiera: `rm -rf ~/Servidor/NidoSync/MiMovil/NidoSyncPrueba` (solo esa carpeta).
+
 ---
 
 ## 📱 Android en segundo plano (2026-12-28 → VERIFICADO 2027-01-01)
