@@ -18,6 +18,7 @@ import 'core/models.dart';
 import 'core/secure_store.dart';
 import 'core/settings.dart';
 import 'core/uploader.dart';
+import 'platform/foreground_service.dart';
 
 class AppState extends ChangeNotifier {
   final SecureStore secureStore;
@@ -81,6 +82,11 @@ class AppState extends ChangeNotifier {
     _lastOutcome = null;
     notifyListeners();
 
+    // En Android, un servicio en primer plano mantiene viva la copia aunque se
+    // apague la pantalla o se cambie de app. Es "mejor esfuerzo": si no se puede
+    // arrancar, la copia sigue igualmente. (No hace nada fuera de Android.)
+    await startBackupForegroundService();
+
     final runner = BackupRunner(
       api: ApiClient(
         baseUri: server.baseUri,
@@ -106,6 +112,7 @@ class AppState extends ChangeNotifier {
         message: 'No se pudo completar la copia: $e',
       );
     } finally {
+      await stopBackupForegroundService();
       _backupProgress = null;
       _cancel = null;
       notifyListeners();

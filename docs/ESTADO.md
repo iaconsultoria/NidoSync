@@ -1,9 +1,85 @@
 # Estado del proyecto NidoSync
 
-_Última actualización: 2026-12-20_
+_Última actualización: 2027-01-01_
 
 Documento de trabajo para seguir el avance por fases. (No es documentación de uso;
 para eso está el [README](../README.md).)
+
+---
+
+## ✅ Android: explorador de carpetas y 2º plano VERIFICADOS en el móvil (2027-01-01)
+
+Dos arreglos cerrados y probados en el móvil real (ZTE, Android 13):
+
+### 🗂️ Explorador de carpetas: ahora muestra los archivos
+La autora reportó que al elegir carpetas en Android muchas salían **vacías** y no
+podía respaldar fotos, vídeos, Download ni Documents. **Causa:** el explorador propio
+(`lib/ui/folder_browser_screen.dart`) solo listaba **subcarpetas**, nunca archivos; así,
+carpetas con archivos sueltos (Download, DCIM/Camera…) parecían vacías. **Arreglo:** el
+explorador ahora lista también los **archivos** (icono por tipo + tamaño), muestra un
+**resumen** ("N carpetas · M archivos") y un botón claro "Respaldar «carpeta»" con la
+leyenda "Se respaldará todo lo que haya dentro". Añadido `test/folder_browser_test.dart`
+(4 pruebas). **Verificado en el móvil:** al entrar en la carpeta de prueba se veían los
+archivos con su tamaño; en `DCIM/Camera` mostró "8 carpetas · 210 archivos".
+
+### 📱 Copia en 2º plano: aguanta con la pantalla apagada
+El arreglo del 28-dic (servicio en primer plano `flutter_foreground_task` + solo WiFi)
+quedó **probado de extremo a extremo en el móvil real**, contra el servidor de casa,
+usando **solo una carpeta de prueba** (las carpetas reales se apartaron y se restauraron
+al terminar; no se subió ninguna foto de la autora):
+- Al pulsar "Subir ahora" arranca el **servicio en primer plano** (`dumpsys`:
+  `isForeground=true`, `foregroundId=1001`, canal `nidosync_backup`) y pide el permiso de
+  notificaciones (Android 13+).
+- Con **120 MB de datos únicos**, se apagó la pantalla con la copia a medias (iba por
+  4 subidos de 30); **con la pantalla apagada la copia siguió y completó los 30** ("30
+  subidos, 0 sin cambios"). Antes se cortaba al apagar la pantalla.
+
+**Limpieza:** la carpeta de prueba se borró del móvil; la configuración real de carpetas
+(DCIM/Camera, DCIM, Movies) se restauró verificándola por captura. ⚠️ Quedó en el
+**servidor** la carpeta de prueba `MiMovil/NidoSyncPrueba` (~206 MB, append-only): la
+autora puede borrarla a mano del `data_dir` cuando quiera.
+
+**Diagnóstico extra:** el botón flotante "Añadir carpeta" no respondía a `adb input tap`
+porque cae en la **zona de gestos** del sistema (no es un bug de la app: con el dedo va
+bien; en automatización se resolvió cambiando a navegación de 3 botones).
+
+---
+
+## 📱 Android en segundo plano (2026-12-28 → VERIFICADO 2027-01-01)
+
+La autora reportó que **la copia manual se cortaba al apagar la pantalla o cambiar de
+app**, y que **la copia automática tampoco saltaba**. Diagnóstico y arreglo:
+
+**Causa (manual):** "Subir ahora" corre en el isolate de la interfaz; al pasar a
+segundo plano Android **congela el proceso** y la subida se detiene. (No se corrompe
+nada: la copia es reanudable y append-only; simplemente no terminaba.)
+
+**Causa (automática):** la tarea de WorkManager exigía `requiresCharging: true` (solo
+enchufado) + WiFi `unmetered`; si el móvil no estaba cargando, **nunca saltaba**.
+Además la política era `keep`, así que la tarea vieja no se actualizaba.
+
+**Arreglo implementado:**
+- **Servicio en primer plano** (`flutter_foreground_task ^11.0.3`) que mantiene vivo el
+  proceso + *wake lock* mientras dura la copia manual, con notificación fija
+  ("Copia en curso…"). Nuevo `client/lib/platform/foreground_service.dart` (handler
+  vacío de *keep-alive*; la copia sigue en `AppState.backupNow`, el progreso se ve igual).
+  Arranca al empezar "Subir ahora" y se para al terminar (`app_state.dart`); se
+  inicializa en `main.dart`. Es "mejor esfuerzo": si no puede arrancar, la copia sigue.
+- **Manifiesto Android:** permisos `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC`,
+  `WAKE_LOCK`, `POST_NOTIFICATIONS` + `<service ... foregroundServiceType="dataSync">`.
+- **Automática:** quitado `requiresCharging` → **solo WiFi, sin cargar** (decisión de la
+  autora). Política cambiada a `ExistingPeriodicWorkPolicy.update` para que la tarea ya
+  registrada en el móvil se actualice sola al abrir la app (sin reinstalar).
+  `client/lib/platform/background_backup.dart`.
+
+**Verificado:** `flutter analyze` limpio; 49 pruebas funcionales en verde (los 2 fallos
+*golden* de capturas los excluye el CI); **APK release compila** (69,1 MB) bajo AGP 9.
+
+**✅ PROBADO EN EL MÓVIL REAL (2027-01-01):** la copia **manual** aguanta con la pantalla
+apagada (ver la sección de arriba: 30/30 archivos con la pantalla apagada). La copia
+**automática** (WorkManager, ventana ~1 h, solo WiFi) no se probó a fondo en esta sesión:
+sigue dependiendo de que la app esté excluida de la optimización de batería; pendiente de
+observar un salto real con el móvil en reposo + WiFi.
 
 ---
 
@@ -38,9 +114,11 @@ NidoSync pasó de "probado" a **funcionando en casa de verdad**:
 - **La copia PROGRAMADA (automática a una hora) no saltó** en la prueba. A depurar:
   - **Windows:** el `DailyScheduler` solo corre con la app abierta en la bandeja → hay que
     activar "arrancar con Windows" y no cerrarla del todo.
-  - **Android:** WorkManager **no es puntual** (ventana de ~1 h), exige **cargando + WiFi**, y
-    la app debe estar **excluida de la optimización de batería** (botón "trabajar en segundo
-    plano" en Ajustes). La copia **manual** ("Subir ahora") sí funciona.
+  - **Android:** WorkManager **no es puntual** (ventana de ~1 h) y la app debe estar
+    **excluida de la optimización de batería** (botón "trabajar en segundo plano" en Ajustes).
+    👉 Actualizado el 2026-12-28 (ver sección "Android en segundo plano"): la copia **manual**
+    ahora aguanta con la pantalla apagada (servicio en primer plano) y la automática ya **no
+    exige cargar** (solo WiFi). Pendiente de probar en el móvil real.
 - Copia servidor→disco externo: la gestiona la autora por su cuenta (el externo se apaga tras
   copiar); NidoSync guarda en el disco interno, siempre disponible.
 

@@ -9,6 +9,7 @@ import 'app.dart';
 import 'app_state.dart';
 import 'platform/background_backup.dart';
 import 'platform/daily_scheduler.dart';
+import 'platform/foreground_service.dart';
 import 'platform/windows_integration.dart';
 
 Future<void> main() async {
@@ -25,9 +26,11 @@ Future<void> main() async {
     );
   }
 
-  // En Android, preparar la copia en segundo plano (WorkManager).
+  // En Android, preparar la copia en segundo plano (WorkManager) y el servicio
+  // en primer plano que protege la copia manual al apagar la pantalla.
   if (Platform.isAndroid) {
     await initBackgroundBackup();
+    initForegroundService();
   }
 
   final state = await AppState.create();
