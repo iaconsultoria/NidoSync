@@ -2,12 +2,17 @@
 ///
 /// En Android, el `Timer` del [DailyScheduler] solo corre con la app abierta.
 /// Para que la copia se haga sola aunque la app esté cerrada, registramos una
-/// tarea periódica en WorkManager con restricciones: **solo con WiFi** (red sin
-/// coste) y **mientras el móvil carga**. La tarea reaprovecha la misma decisión
-/// ([shouldRunBackup]) y el mismo motor ([AppState.backupNow]) que el escritorio.
+/// tarea periódica en WorkManager con una sola restricción: **solo con WiFi**
+/// (red sin coste). La tarea reaprovecha la misma decisión ([shouldRunBackup]) y
+/// el mismo motor ([AppState.backupNow]) que el escritorio.
 ///
 /// WorkManager vuelve a programar la tarea por sí mismo tras reiniciar el móvil,
 /// así que no hace falta un receptor de arranque propio.
+///
+/// IMPORTANTE: para que WorkManager llegue a ejecutarse en móviles con gestor de
+/// batería agresivo, la app debe estar **excluida de la optimización de batería**
+/// (botón "Permitir trabajar en segundo plano" en Ajustes). Si no, el sistema
+/// congela la tarea y la copia automática no salta.
 library;
 
 import 'dart:io';
